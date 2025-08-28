@@ -5,8 +5,8 @@ from pypdf import PdfReader
 
 def load_pdfs(filepaths: List[Path]) -> List[Tuple[str, str]]:
     """
-    Load PDFs and return list of (doc_id, text) tuples.
-    doc_id is the filename without extension.
+    PDFs laden und Liste von (doc_id, text)-Tupeln zurückgeben.
+    doc_id ist der Dateiname ohne Endung.
     """
     results: List[Tuple[str, str]] = []
     for fp in filepaths:
@@ -17,6 +17,6 @@ def load_pdfs(filepaths: List[Path]) -> List[Tuple[str, str]]:
             if text:
                 results.append((fp.stem, text))
         except Exception as e:
-            # Skip problematic files but continue
-            print(f"[pdf_loader] Failed to read {fp}: {e}")
+            # Problematische Dateien überspringen, aber fortfahren
+            print(f"[pdf_loader] Lesen von {fp} fehlgeschlagen: {e}")
     return results

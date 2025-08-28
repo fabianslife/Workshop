@@ -1,15 +1,15 @@
-# PowerDrag: Local PDF Q&A with Ollama + Streamlit
+# PowerDrag: Lokales PDF‑Q&A mit Ollama + Streamlit
 
-PowerDrag is a minimal, modular RAG (Retrieval-Augmented Generation) app for workshops.
-It runs locally, uses Ollama for generation and (optionally) embeddings, and provides a simple Streamlit UI for uploading PDFs and querying them.
+PowerDrag ist eine minimale, modulare RAG‑App (Retrieval‑Augmented Generation) für Workshops.
+Sie läuft lokal, nutzt Ollama für Generierung und (optional) Embeddings und bietet eine einfache Streamlit‑UI zum Hochladen und Abfragen von PDFs.
 
-## Features
-- Local LLM via Ollama (default: `llama3.1`)
-- Embeddings via Ollama (default: `nomic-embed-text`) with automatic fallback to `sentence-transformers` if needed
-- Local vector store via ChromaDB (on-disk persistent)
-- Modular architecture to extend or replace components
+## Funktionen
+- Lokales LLM über Ollama (CPU‑freundliche Presets verfügbar)
+- Embeddings über Ollama (`nomic-embed-text`) mit automatischem Fallback auf FastEmbed (CPU, klein)
+- Lokaler Vektor‑Index via ChromaDB (persistente Speicherung auf Disk)
+- Modulare Architektur zum einfachen Austauschen/Erweitern von Komponenten
 
-## Project Structure
+## Projektstruktur
 ```
 powerdrag/
   app/
@@ -30,16 +30,17 @@ powerdrag/
   README.md
 ```
 
-## Prerequisites
+## Voraussetzungen
 - Python 3.10+
-- Ollama installed and running locally: https://ollama.com/download
-- Pull models you want to use (recommended):
+- Ollama lokal installiert und gestartet: https://ollama.com/download
+- Empfohlene Modelle vorab laden (Beispiele, CPU‑freundlich):
   ```bash
-  ollama pull llama3.1
+  ollama pull gemma2:2b
+  ollama pull mistral:7b-instruct
   ollama pull nomic-embed-text
   ```
 
-## Setup (Windows PowerShell)
+## Installation (Windows PowerShell)
 ```powershell
 # From the project root (the folder containing this README.md)
 python -m venv .venv
@@ -51,23 +52,24 @@ pip install -r requirements.txt
 streamlit run app/main.py
 ```
 
-If you don't have `nomic-embed-text` pulled or Ollama embeddings fail, the app will fall back to `sentence-transformers` (downloads a small model on first use).
+Wenn `nomic-embed-text` nicht verfügbar ist oder Ollama‑Embeddings fehlschlagen, fällt die App automatisch auf FastEmbed (CPU, kleines Modell) zurück.
 
-## Usage
-1. Open the app in your browser (Streamlit will show the URL, usually http://localhost:8501)
-2. In the sidebar:
-   - Choose the LLM and embedding model (or keep defaults)
-   - Upload one or more PDF files
-   - Click "Index PDFs" to build/update the vector store
-3. Ask a question in the main input. The app retrieves top chunks and responds using the LLM.
+## Nutzung
+1. Öffnen Sie die App im Browser (Streamlit zeigt die URL an, i. d. R. http://localhost:8501).
+2. In der Seitenleiste:
+   - LLM und Embedding‑Modell auswählen (oder Standard beibehalten)
+   - Eine oder mehrere PDF‑Dateien hochladen
+   - Auf „Index PDFs“ klicken, um den Vektor‑Index zu erstellen/aktualisieren
+3. Frage im Eingabefeld stellen. Die App holt die relevantesten Text‑Chunks und generiert eine Antwort mit dem gewählten LLM.
 
-## Extending
-- Swap chunking strategy in `powerdrag_core/chunker.py`
-- Replace vector store in `powerdrag_core/vectorstore.py`
-- Customize prompts in `powerdrag_core/rag.py`
-- Add tools or function-calling in `powerdrag_core/llm.py`
+## Erweiterung
+- Chunking‑Strategie in `powerdrag_core/chunker.py` anpassen/tauschen
+- Vektor‑Store in `powerdrag_core/vectorstore.py` ersetzen
+- Prompts/Antwortaufbau in `powerdrag_core/rag.py` anpassen
+- Tools oder Function‑Calling in `powerdrag_core/llm.py` ergänzen
 
-## Troubleshooting
-- Ensure Ollama is running: http://localhost:11434
-- Pre-pull models to avoid first-call latency: `ollama pull llama3.1` and `ollama pull nomic-embed-text`
-- If Chroma errors on persistence, delete the `data/index/` directory (it will rebuild on next index)
+## Problemlösung
+- Prüfen, ob Ollama läuft: http://localhost:11434
+- Modelle vorab laden, um Latenz beim ersten Aufruf zu vermeiden: z. B. `ollama pull gemma2:2b`, `ollama pull mistral:7b-instruct`, `ollama pull nomic-embed-text`
+- Bei Chroma‑Persistenzfehlern den Ordner `data/index/` löschen (neuaufbau beim nächsten Index)
+- PDFs liegen in `data/uploads/`. Nur dort befindliche Dateien werden indexiert.

@@ -33,6 +33,6 @@ def generate_answer(question: str, context: str, model: Optional[str] = None, te
             data = resp.json()
             return data.get("response", "")
         else:
-            return f"[LLM error {resp.status_code}] {resp.text}"
+            return f"[LLM-Fehler {resp.status_code}] {resp.text}"
     except Exception as e:
-        return f"[LLM request failed] {e}"
+        return f"[LLM-Anfrage fehlgeschlagen] {e}"

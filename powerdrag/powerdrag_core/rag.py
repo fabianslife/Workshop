@@ -38,6 +38,7 @@ class RAGPipeline:
 
     def answer(self, question: str, k: int = 5) -> Tuple[str, List[RetrievedDoc]]:
         retrieved = self.retrieve(question, k=k)
-        context = "\n\n".join([f"[Source: {r.metadata.get('source')} | chunk {r.metadata.get('chunk')}]\n{r.content}" for r in retrieved])
+        # Kontext für das LLM aufbereiten (Quellenhinweise auf Deutsch)
+        context = "\n\n".join([f"[Quelle: {r.metadata.get('source')} | Chunk {r.metadata.get('chunk')}]\n{r.content}" for r in retrieved])
         answer = generate_answer(question=question, context=context, model=self.llm_model)
         return answer, retrieved
