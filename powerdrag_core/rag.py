@@ -32,12 +32,16 @@ class RAGPipeline:
         self.vstore.add_texts(all_chunks, all_meta, embeddings)
         return len(all_chunks)
 
-    def retrieve(self, question: str, k: int = 5) -> List[RetrievedDoc]:
+    def retrieve(self, question: str, k: int = 5, min_similarity: float | None = None) -> List[RetrievedDoc]:
         q_emb = self.embedder.embed_query(question)
-        return self.vstore.similarity_search_by_vector(q_emb, k=k)
+        docs = self.vstore.similarity_search_by_vector(q_emb, k=k)
+        # Cosine-Similarity aus Chroma-Distanz ableiten: sim = 1 - distance
+        if min_similarity is not None:
+            docs = [d for d in docs if (1.0 - d.distance) >= min_similarity]
+        return docs
 
-    def answer(self, question: str, k: int = 5) -> Tuple[str, List[RetrievedDoc]]:
-        retrieved = self.retrieve(question, k=k)
+    def answer(self, question: str, k: int = 5, min_similarity: float | None = None) -> Tuple[str, List[RetrievedDoc]]:
+        retrieved = self.retrieve(question, k=k, min_similarity=min_similarity)
         # Kontext für das LLM aufbereiten (Quellenhinweise auf Deutsch)
         context = "\n\n".join([f"[Quelle: {r.metadata.get('source')} | Chunk {r.metadata.get('chunk')}]\n{r.content}" for r in retrieved])
         answer = generate_answer(question=question, context=context, model=self.llm_model)

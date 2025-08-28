@@ -5,9 +5,9 @@ from typing import List
 from powerdrag_core.config import UPLOADS_DIR, DEFAULT_LLM_MODEL, DEFAULT_EMBED_MODEL
 from powerdrag_core.rag import RAGPipeline
 
-st.set_page_config(page_title="PowerDrag - PDF Fragen & Antworten", layout="wide")
+st.set_page_config(page_title="Powerbot", layout="wide")
 
-st.title("PowerDrag: Lokales PDF‑Q&A (Ollama + Streamlit)")
+st.title("Powerbot")
 
 with st.sidebar:
     st.header("Einstellungen")
@@ -36,6 +36,7 @@ with st.sidebar:
     top_k = st.slider("Top K", 1, 10, 5)
     chunk_size = st.slider("Chunk‑Größe", 300, 1500, 800, step=50)
     chunk_overlap = st.slider("Chunk‑Überlappung", 0, 400, 120, step=10)
+    similarity_threshold = st.slider("Schwellenwert (Cosinus‑Ähnlichkeit)", 0.0, 1.0, 0.3, step=0.01, help="Nur Treffer mit Cosinus‑Ähnlichkeit ≥ Schwellenwert werden berücksichtigt")
 
     st.divider()
     st.subheader("PDFs hochladen")
@@ -67,7 +68,11 @@ if st.button("Fragen") and question:
     with st.spinner("Relevante Stellen werden gesucht und die Antwort wird generiert …"):
         # Pipeline mit den aktuellen Modellen neu erstellen
         st.session_state.pipeline = RAGPipeline(embed_model=emb_model, llm_model=llm_model)
-        answer, sources = st.session_state.pipeline.answer(question, k=top_k)
+        # Abwärtskompatibel: Falls eine ältere RAGPipeline-Version ohne min_similarity geladen ist
+        try:
+            answer, sources = st.session_state.pipeline.answer(question, k=top_k, min_similarity=similarity_threshold)
+        except TypeError:
+            answer, sources = st.session_state.pipeline.answer(question, k=top_k)
         st.subheader("Antwort")
         st.write(answer)
         st.subheader("Quellen")
