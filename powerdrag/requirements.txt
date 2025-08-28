@@ -1,0 +1,8 @@
+streamlit
+chromadb
+pypdf
+fastembed
+numpy
+requests
+uvicorn
+fastapi
