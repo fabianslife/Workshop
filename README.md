@@ -1,13 +1,13 @@
 # PowerDrag: Lokales PDF‑Q&A mit Ollama + Streamlit
 
-PowerDrag ist eine minimale, modulare RAG‑App (Retrieval‑Augmented Generation) für Workshops.
+PowerBot ist eine minimale, modulare RAG‑App (Retrieval‑Augmented Generation) für den KI Workshop der Azubi Tage der AGA Care IT in Berlin.
 Sie läuft lokal, nutzt Ollama für Generierung und (optional) Embeddings und bietet eine einfache Streamlit‑UI zum Hochladen und Abfragen von PDFs.
 
 ## Funktionen
-- Lokales LLM über Ollama (CPU‑freundliche Presets verfügbar)
+- Lokales LLM über Ollama (CPU‑freundliche Presets verfügbar, für AGA Laptops)
 - Embeddings über Ollama (`nomic-embed-text`) mit automatischem Fallback auf FastEmbed (CPU, klein)
 - Lokaler Vektor‑Index via ChromaDB (persistente Speicherung auf Disk)
-- Modulare Architektur zum einfachen Austauschen/Erweitern von Komponenten
+- Modulare Architektur zum einfachen Austauschen/Erweitern von Komponenten (und selber experimentieren)
 
 ## Projektstruktur
 ```
@@ -43,22 +43,12 @@ README.md
 
 ### Ollama installieren
 - **Windows**: Installer von https://ollama.com/download herunterladen und ausführen. Ollama läuft anschließend im Hintergrund.
-- **macOS**:
-  - Mit Homebrew: `brew install ollama`
-  - Oder: DMG von https://ollama.com/download installieren
-- **Linux**: 
-  ```bash
-  curl -fsSL https://ollama.com/install.sh | sh
-  ```
+
 
 ### Ollama starten und prüfen
 - Start (optional, meist automatisch als Dienst):
   ```bash
   ollama serve
-  ```
-- Prüfung, ob der Dienst läuft (sollte 200 liefern):
-  ```bash
-  curl http://localhost:11434/api/tags
   ```
 
 ### Benötigte Modelle laden
@@ -66,7 +56,7 @@ README.md
   ```bash
   # LLMs
   ollama pull gemma2:2b
-  ollama pull mistral:7b-instruct
+  ollama pull mistral:7b-instruct (eher für starke Laptops)
 
   # Embeddings
   ollama pull nomic-embed-text
@@ -113,11 +103,7 @@ Wenn `nomic-embed-text` nicht verfügbar ist oder Ollama‑Embeddings fehlschlag
   ```
 
 5) Abhängigkeiten installieren
-- Wenn du im Ordner `Workshop/` bist und `requirements.txt` unter `powerdrag/` liegt:
-  ```powershell
-  .\.venv\Scripts\pip install -r powerdrag\requirements.txt
-  ```
-- Alternativ, wenn du im Unterordner `powerdrag/` arbeitest:
+- Wenn du im Ordner `Workshop/` bist:
   ```powershell
   .\.venv\Scripts\pip install -r requirements.txt
   ```
@@ -125,33 +111,10 @@ Wenn `nomic-embed-text` nicht verfügbar ist oder Ollama‑Embeddings fehlschlag
 6) App aus VS Code starten
 - Variante A (unabhängig vom PATH, von `Workshop/` aus):
   ```powershell
-  .\.venv\Scripts\python -m streamlit run powerdrag\app\main.py
-  ```
-- Variante B (wenn Terminal im Unterordner `powerdrag/` geöffnet ist):
-  ```powershell
   .\.venv\Scripts\python -m streamlit run app\main.py
   ```
 - Die Konsole zeigt die URL (typisch: http://localhost:8501). Klicke darauf.
 
-7) Optional: Start über den Debug‑Button (launch.json)
-- VS Code: Run and Debug → Create a launch.json → Python.
-- Beispielkonfiguration:
-  ```json
-  {
-    "version": "0.2.0",
-    "configurations": [
-      {
-        "name": "Streamlit (root: Workshop)",
-        "type": "python",
-        "request": "launch",
-        "module": "streamlit",
-        "args": ["run", "powerdrag/app/main.py"],
-        "console": "integratedTerminal",
-        "justMyCode": true
-      }
-    ]
-  }
-  ```
 
 ### Troubleshooting (häufige Probleme)
 - „streamlit nicht gefunden“: Mit `python -m streamlit …` starten oder Streamlit in der venv installieren:
