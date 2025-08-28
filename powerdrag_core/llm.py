@@ -7,11 +7,11 @@ from .config import OLLAMA_URL, DEFAULT_LLM_MODEL
 
 def build_prompt(context: str, question: str) -> str:
     return (
-        "You are a helpful assistant. Use ONLY the provided context to answer the question. "
-        "If the answer is not in the context, say you don't know.\n\n"
-        f"Context:\n{context}\n\n"
-        f"Question: {question}\n\n"
-        "Answer:"
+        "Du bist ein hilfreicher Assistent. Beantworte die Frage AUSSCHLIESSLICH anhand des bereitgestellten Kontextes. "
+        "Wenn die Antwort nicht im Kontext enthalten ist, sage ausdrücklich: 'Ich weiß es nicht'.\n\n"
+        f"Kontext:\n{context}\n\n"
+        f"Frage: {question}\n\n"
+        "Antwort (auf Deutsch):"
     )
 
 
